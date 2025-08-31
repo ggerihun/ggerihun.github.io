@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Maker Pricing Calculator — Updated</title>
+  <style>
+    :root{
+      --bg:#121212;--panel:#1e1e1e;--panel-2:#222;--text:#eee;--muted:#bdbdbd;--accent:#4CAF50;--accent-2:#6ee7b7;--danger:#ef4444;--card:#1b1b1b;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;margin:0;background:var(--bg);color:var(--text)}
+    .topbar{position:sticky;top:0;z-index:100;background:var(--panel);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 6px rgba(0,0,0,.35)}
+    .tabs{display:flex;gap:18px;position:relative}
+    .tab{cursor:pointer;padding:10px 16px;border-radius:10px;transition:.25s;color:var(--text);position:relative}
+    .tab:hover{background:#2a2a2a}
+    .tab.active{color:#fff;background:rgba(76,175,80,.12);box-shadow:0 0 24px rgba(76,175,80,.25) inset}
+    .underline{position:absolute;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2));bottom:2px;border-radius:999px;transition:transform .25s ease,width .25s ease;box-shadow:0 0 12px rgba(76,175,80,.6)}
+    .container{max-width:760px;margin:26px auto;background:var(--panel);padding:20px;border-radius:16px;box-shadow:0 8px 18px rgba(0,0,0,.22);opacity:0;transform:translateY(16px);animation:fadeInUp .6s forwards}
+    @keyframes fadeInUp{to{opacity:1;transform:translateY(0)}}
+    h2{margin:0 0 12px;text-align:center}
+    label{display:block;margin-top:12px;font-weight:600}
+    .hint{font-size:12px;color:var(--muted)}
+    input,select{width:100%;padding:10px;margin-top:6px;border:1px solid #3a3a3a;border-radius:10px;font-size:15px;background:#2a2a2a;color:var(--text);transition:.25s}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 8px var(--accent)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    button{margin-top:16px;width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:12px;cursor:pointer;font-size:16px;transition:.25s}
+    button:hover{background:#45a049}
+    .card{margin-top:18px;background:var(--card);border:1px solid #2f2f2f;border-radius:14px;overflow:hidden;transform:translateY(6px);opacity:0;animation:popIn .35s .15s forwards}
+    @keyframes popIn{to{transform:translateY(0);opacity:1}}
+    .card .card-header{padding:12px 14px;background:linear-gradient(90deg,#232323,#1a1a1a);border-bottom:1px solid #2b2b2b;font-weight:700}
+    .card .card-body{padding:12px 14px;display:grid;gap:8px}
+    .line{display:flex;justify-content:space-between;align-items:center}
+    .line .label{color:var(--muted)}
+    .line .value{font-variant-numeric:tabular-nums}
+    .total{margin-top:6px;padding-top:10px;border-top:1px dashed #3a3a3a;font-size:18px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+    .muted{color:var(--muted)}
+    .hidden{display:none}
+    .spacer{height:4px}
+    @media(max-width:600px){.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-tab="3d">3D Printing</div>
+      <div class="tab" data-tab="cnc">CNC</div>
+      <div class="tab" data-tab="laser">Laser Engraving</div>
+      <div class="underline" id="underline" style="width:0"></div>
+    </div>
+    <div><select id="language"><option value="en">English</option><option value="hu">Magyar</option></select></div>
+  </div>
+  <div id="tab-3d" class="container">
+    <h2>3D Printing Price Calculator</h2>
+    <label>Choose Filament Preset:</label>
+    <select id="filamentPreset">
+      <option value="">-- Select Filament --</option>
+      <option value="6200">PLA (4400+1800) — 6200 Ft/kg</option>
+      <option value="6400">PETG (4600+1800) — 6400 Ft/kg</option>
+      <option value="8600">TPU (6800+1800) — 8600 Ft/kg</option>
+    </select>
+    <div class="row">
+      <div><label>Material cost per kg (HUF):</label><input type="number" id="materialCost" value="6200"></div>
+      <div><label>Print weight (g):</label><input type="number" id="weight" value="50"></div>
+    </div>
+    <div class="row">
+      <div><label>Print time (hours.minutes):</label><input type="text" id="printTime" value="5.30"></div>
+      <div><label>Printer hourly rate (HUF):</label><input type="number" id="hourlyRate" value="500"></div>
+    </div>
+    <div class="row">
+      <div><label>Machine maintenance (HUF):</label><input type="number" id="maintenance" value="500"></div>
+      <div><label>Handling fee (HUF):</label><input type="number" id="handlingFee" value="500"></div>
+    </div>
+    <div class="row">
+      <div><label>Shipping fee (HUF):</label><input type="number" id="shippingFee" value="0"></div>
+      <div><label>Markup (%):</label><input type="number" id="markup3d" value="30"></div>
+    </div>
+    <div class="card"><div class="card-header">Breakdown</div><div class="card-body" id="result"></div></div>
+  </div>
+  <div id="tab-cnc" class="container hidden">
+    <h2>CNC Price Calculator</h2>
+    <div class="row">
+      <div><label>Hourly rate (HUF):</label><input type="number" id="cncHourlyRate" value="1000"></div>
+      <div><label>Job time (hours.minutes):</label><input type="text" id="cncTime" value="1.30"></div>
+    </div>
+    <div class="row">
+      <div><label>Handling fee (HUF):</label><input type="number" id="cncHandling" value="500"></div>
+      <div><label>Shipping fee (HUF):</label><input type="number" id="cncShipping" value="0"></div>
+    </div>
+    <div class="row">
+      <div><label>Machine maintenance (HUF):</label><input type="number" id="cncMaintenance" value="500"></div>
+      <div><label>Markup (%):</label><input type="number" id="cncMarkup" value="30"></div>
+    </div>
+    <div class="card"><div class="card-header">Breakdown</div><div class="card-body" id="cncResult"></div></div>
+  </div>
+  <div id="tab-laser" class="container hidden">
+    <h2>Laser Engraving Price Calculator</h2>
+    <div class="row">
+      <div><label>Hourly rate (HUF):</label><input type="number" id="laserHourlyRate" value="1200"></div>
+      <div><label>Job time (hours.minutes):</label><input type="text" id="laserTime" value="0.45"></div>
+    </div>
+    <div class="row">
+      <div><label>Handling fee (HUF):</label><input type="number" id="laserHandling" value="500"></div>
+      <div><label>Shipping fee (HUF):</label><input type="number" id="laserShipping" value="0"></div>
+    </div>
+    <div class="row">
+      <div><label>Machine maintenance (HUF):</label><input type="number" id="laserMaintenance" value="500"></div>
+      <div><label>Markup (%):</label><input type="number" id="laserMarkup" value="30"></div>
+    </div>
+    <div class="card"><div class="card-header">Breakdown</div><div class="card-body" id="laserResult"></div></div>
+  </div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const num=v=>parseFloat((v+"").replace(",","."))||0;
+const parseTime=v=>{const p=(v+"").split(".");return (parseInt(p[0])||0)+((parseInt(p[1])||0)/60)};
+const HUF=n=>Math.round(n).toLocaleString("hu-HU")+" HUF";
+function calc3D(){let m=num($("#materialCost").value),w=num($("#weight").value),rate=num($("#hourlyRate").value),t=parseTime($("#printTime").value),h=num($("#handlingFee").value),s=num($("#shippingFee").value),maint=num($("#maintenance").value),markup=num($("#markup3d").value);let material=m/1000*w,mach=rate*t,base=material+mach+h+s+maint,mark=base*(markup/100),final=base+mark;$("#result").innerHTML=`<div class=line><span>Material</span><span>${HUF(material)}</span></div><div class=line><span>Machine</span><span>${HUF(mach)}</span></div><div class=line><span>Handling</span><span>${HUF(h)}</span></div><div class=line><span>Shipping</span><span>${HUF(s)}</span></div><div class=line><span>Maintenance</span><span>${HUF(maint)}</span></div><div class=line><span>Markup (${markup}%)</span><span>${HUF(mark)}</span></div><div class=total><span>Total</span><span>${HUF(final)}</span></div>`}
+function calcCNC(){let r=num($("#cncHourlyRate").value),t=parseTime($("#cncTime").value),h=num($("#cncHandling").value),s=num($("#cncShipping").value),maint=num($("#cncMaintenance").value),markup=num($("#cncMarkup").value);let mach=r*t,base=mach+h+s+maint,mark=base*(markup/100),final=base+mark;$("#cncResult").innerHTML=`<div class=line><span>Machine</span><span>${HUF(mach)}</span></div><div class=line><span>Handling</span><span>${HUF(h)}</span></div><div class=line><span>Shipping</span><span>${HUF(s)}</span></div><div class=line><span>Maintenance</span><span>${HUF(maint)}</span></div><div class=line><span>Markup (${markup}%)</span><span>${HUF(mark)}</span></div><div class=total><span>Total</span><span>${HUF(final)}</span></div>`}
+function calcLaser(){let r=num($("#laserHourlyRate").value),t=parseTime($("#laserTime").value),h=num($("#laserHandling").value),s=num($("#laserShipping").value),maint=num($("#laserMaintenance").value),markup=num($("#laserMarkup").value);let mach=r*t,base=mach+h+s+maint,mark=base*(markup/100),final=base+mark;$("#laserResult").innerHTML=`<div class=line><span>Machine</span><span>${HUF(mach)}</span></div><div class=line><span>Handling</span><span>${HUF(h)}</span></div><div class=line><span>Shipping</span><span>${HUF(s)}</span></div><div class=line><span>Maintenance</span><span>${HUF(maint)}</span></div><div class=line><span>Markup (${markup}%)</span><span>${HUF(mark)}</span></div><div class=total><span>Total</span><span>${HUF(final)}</span></div>`}
+["#materialCost","#weight","#printTime","#hourlyRate","#handlingFee","#shippingFee","#maintenance","#markup3d"].forEach(s=>$(s).addEventListener("input",calc3D));
+["#cncHourlyRate","#cncTime","#cncHandling","#cncShipping","#cncMaintenance","#cncMarkup"].forEach(s=>$(s).addEventListener("input",calcCNC));
+["#laserHourlyRate","#laserTime","#laserHandling","#laserShipping","#laserMaintenance","#laserMarkup"].forEach(s=>$(s).addEventListener("input",calcLaser));
+function positionUnderline(){const act=document.querySelector(".tab.active"),ul=$("#underline");if(!act||!ul)return;const r=act.getBoundingClientRect(),R=$("#tabs").getBoundingClientRect();ul.style.width=r.width+"px";ul.style.transform="translateX("+(r.left-R.left)+"px)"}
+$$(".tab").forEach(el=>el.addEventListener("click",()=>{$$(".tab").forEach(x=>x.classList.remove("active"));el.classList.add("active");$$(".container").forEach(c=>c.classList.add("hidden"));$("#tab-"+el.dataset.tab).classList.remove("hidden");positionUnderline();if(el.dataset.tab==="3d")calc3D();else if(el.dataset.tab==="cnc")calcCNC();else calcLaser()}));
+window.addEventListener("resize",positionUnderline);
+document.addEventListener("DOMContentLoaded",()=>{calc3D();calcCNC();calcLaser();positionUnderline()});
+</script>
+</body>
+</html>
